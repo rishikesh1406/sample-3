@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --display-bg: #0b1120;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --btn-num: #334155;
+            --btn-num-hover: #475569;
+            --btn-fn: #475569;
+            --btn-fn-hover: #64748b;
+            --btn-op: #f59e0b;
+            --btn-op-hover: #fbbf24;
+            --btn-op-active: #ffffff;
+            --btn-eq: #10b981;
+            --btn-eq-hover: #34d399;
+            --shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, #1e293b, var(--bg));
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            padding: 1rem;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 340px;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .display {
+            background: var(--display-bg);
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin-bottom: 18px;
+            text-align: right;
+            min-height: 104px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .expression {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            min-height: 1.3em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result {
+            font-size: 2.35rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            appearance: none;
+            border: none;
+            border-radius: 14px;
+            height: 60px;
+            font-size: 1.25rem;
+            font-weight: 500;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--btn-num);
+            cursor: pointer;
+            transition: transform 0.08s ease, background-color 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:hover {
+            background: var(--btn-num-hover);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .btn-fn {
+            background: var(--btn-fn);
+            color: #e2e8f0;
+        }
+
+        .btn-fn:hover {
+            background: var(--btn-fn-hover);
+        }
+
+        .btn-op {
+            background: var(--btn-op);
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .btn-op:hover {
+            background: var(--btn-op-hover);
+        }
+
+        .btn-op.active {
+            background: var(--btn-op-active);
+            color: var(--btn-op);
+        }
+
+        .btn-eq {
+            background: var(--btn-eq);
+            color: #052e16;
+            font-weight: 600;
+        }
+
+        .btn-eq:hover {
+            background: var(--btn-eq-hover);
+        }
+    </style>
+</head>
+<body>
+    <main class="calculator" aria-label="Simple Calculator">
+        <section class="display" aria-live="polite">
+            <div class="expression" id="expression"></div>
+            <div class="result" id="result">0</div>
+        </section>
+
+        <section class="keys" id="keys">
+            <button type="button" class="btn-fn" data-action="clear" aria-label="All Clear">AC</button>
+            <button type="button" class="btn-fn" data-action="backspace" aria-label="Backspace">&#9003;</button>
+            <button type="button" class="btn-fn" data-action="percent" aria-label="Percent">%</button>
+            <button type="button" class="btn-op" data-op="/" aria-label="Divide">&divide;</button>
+
+            <button type="button" data-digit="7">7</button>
+            <button type="button" data-digit="8">8</button>
+            <button type="button" data-digit="9">9</button>
+            <button type="button" class="btn-op" data-op="*" aria-label="Multiply">&times;</button>
+
+            <button type="button" data-digit="4">4</button>
+            <button type="button" data-digit="5">5</button>
+            <button type="button" data-digit="6">6</button>
+            <button type="button" class="btn-op" data-op="-" aria-label="Subtract">&minus;</button>
+
+            <button type="button" data-digit="1">1</button>
+            <button type="button" data-digit="2">2</button>
+            <button type="button" data-digit="3">3</button>
+            <button type="button" class="btn-op" data-op="+" aria-label="Add">+</button>
+
+            <button type="button" class="btn-fn" data-action="sign" aria-label="Toggle Sign">&plusmn;</button>
+            <button type="button" data-digit="0">0</button>
+            <button type="button" data-digit="." aria-label="Decimal Point">.</button>
+            <button type="button" class="btn-eq" data-action="equals" aria-label="Equals">=</button>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            const expressionEl = document.getElementById("expression");
+            const resultEl = document.getElementById("result");
+            const keysEl = document.getElementById("keys");
+            const opButtons = document.querySelectorAll("[data-op]");
+
+            const OP_SYMBOLS = {
+                "+": "+",
+                "-": "\u2212",
+                "*": "\u00d7",
+                "/": "\u00f7"
+            };
+
+            const state = {
+                current: "0",
+                previous: null,
+                operator: null,
+                resetNext: false,
+                error: false
+            };
+
+            function formatNumber(value) {
+                if (value === "Error") return "Error";
+                const num = Number(value);
+                if (!Number.isFinite(num)) return "Error";
+                const rounded = Number(num.toPrecision(12));
+                return String(rounded);
+            }
+
+            function compute(aStr, op, bStr) {
+                const a = Number(aStr);
+                const b = Number(bStr);
+                let res;
+
+                switch (op) {
+                    case "+": res = a + b; break;
+                    case "-": res = a - b; break;
+                    case "*": res = a * b; break;
+                    case "/":
+                        if (b === 0) return "Error";
+                        res = a / b;
+                        break;
+                    default:
+                        return bStr;
+                }
+
+                return formatNumber(res);
+            }
+
+            function render() {
+                resultEl.textContent = state.current;
+                if (state.previous !== null && state.operator !== null) {
+                    expressionEl.textContent = `${state.previous} ${OP_SYMBOLS[state.operator]}`;
+                } else {
+                    expressionEl.textContent = "";
+                }
+
+                opButtons.forEach((btn) => {
+                    const isActive = state.operator === btn.dataset.op && state.resetNext;
+                    btn.classList.toggle("active", isActive);
+                });
+            }
+
+            function resetAll() {
+                state.current = "0";
+                state.previous = null;
+                state.operator = null;
+                state.resetNext = false;
+                state.error = false;
+                render();
+            }
+
+            function inputDigit(digit) {
+                if (state.error) {
+                    resetAll();
+                }
+
+                if (state.resetNext) {
+                    state.current = digit === "." ? "0." : digit;
+                    state.resetNext = false;
+                    render();
+                    return;
+                }
+
+                if (digit === ".") {
+                    if (!state.current.includes(".")) {
+                        state.current += ".";
+                    }
+                } else if (state.current === "0") {
+                    state.current = digit;
+                } else if (state.current.length < 16) {
+                    state.current += digit;
+                }
+
+                render();
+            }
+
+            function inputOperator(op) {
+                if (state.error) {
+                    resetAll();
+                }
+
+                if (state.operator !== null && !state.resetNext) {
+                    const computed = compute(state.previous, state.operator, state.current);
+                    if (computed === "Error") {
+                        state.current = "Error";
+                        state.previous = null;
+                        state.operator = null;
+                        state.error = true;
+                        render();
+                        return;
+                    }
+                    state.current = computed;
+                    state.previous = computed;
+                } else {
+                    state.previous = state.current;
+                }
+
+                state.operator = op;
+                state.resetNext = true;
+                render();
+            }
+
+            function evaluate() {
+                if (state.error || state.operator === null || state.previous === null) {
+                    return;
+                }
+
+                const left = state.previous;
+                const op = state.operator;
+                const right = state.current;
+                const computed = compute(left, op, right);
+
+                state.previous = null;
+                state.operator = null;
+                state.resetNext = true;
+
+                if (computed === "Error") {
+                    state.current = "Error";
+                    state.error = true;
+                    expressionEl.textContent = `${left} ${OP_SYMBOLS[op]} ${right} =`;
+                    resultEl.textContent = state.current;
+                    opButtons.forEach((btn) => btn.classList.remove("active"));
+                    return;
+                }
+
+                state.current = computed;
+                expressionEl.textContent = `${left} ${OP_SYMBOLS[op]} ${right} =`;
+                resultEl.textContent = state.current;
+                opButtons.forEach((btn) => btn.classList.remove("active"));
+            }
+
+            function backspace() {
+                if (state.error || state.resetNext) {
+                    if (state.error) resetAll();
+                    return;
+                }
+
+                if (state.current.length <= 1 || (state.current.length === 2 && state.current.startsWith("-"))) {
+                    state.current = "0";
+                } else {
+                    state.current = state.current.slice(0, -1);
+                }
+                render();
+            }
+
+            function toggleSign() {
+                if (state.error || state.current === "0") return;
+                state.current = state.current.startsWith("-")
+                    ? state.current.slice(1)
+                    : "-" + state.current;
+                render();
+            }
+
+            function applyPercent() {
+                if (state.error) return;
+                state.current = formatNumber(Number(state.current) / 100);
+                render();
+            }
+
+            keysEl.addEventListener("click", (event) => {
+                const button = event.target.closest("button");
+                if (!button) return;
+
+                if (button.dataset.digit !== undefined) {
+                    inputDigit(button.dataset.digit);
+                } else if (button.dataset.op !== undefined) {
+                    inputOperator(button.dataset.op);
+                } else {
+                    switch (button.dataset.action) {
+                        case "clear": resetAll(); break;
+                        case "backspace": backspace(); break;
+                        case "percent": applyPercent(); break;
+                        case "sign": toggleSign(); break;
+                        case "equals": evaluate(); break;
+                    }
+                }
+            });
+
+            document.addEventListener("keydown", (event) => {
+                const { key } = event;
+                if ((key >= "0" && key <= "9") || key === ".") {
+                    inputDigit(key);
+                } else if (["+", "-", "*", "/"].includes(key)) {
+                    event.preventDefault();
+                    inputOperator(key);
+                } else if (key === "Enter" || key === "=") {
+                    event.preventDefault();
+                    evaluate();
+                } else if (key === "Backspace") {
+                    backspace();
+                } else if (key === "Escape" || key === "Delete") {
+                    resetAll();
+                } else if (key === "%") {
+                    applyPercent();
+                }
+            });
+
+            render();
+        })();
+    </script>
+</body>
+</html>
